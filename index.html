@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Science Quiz Test Exam</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to right, #6dd5ed, #2193b0);
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+    header {
+      background: #2c3e50;
+      color: white;
+      text-align: center;
+      padding: 20px;
+      font-size: 28px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+    .container {
+      max-width: 700px;
+      margin: 40px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      animation: fadeIn 0.8s ease-in;
+    }
+    h2 {
+      text-align: center;
+      color: #2c3e50;
+    }
+    button {
+      display: block;
+      width: 100%;
+      background: #2980b9;
+      color: white;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-top: 15px;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #1a5276;
+      transform: scale(1.05);
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+    .question {
+      margin: 20px 0;
+    }
+    .question p {
+      font-weight: bold;
+    }
+    label {
+      display: block;
+      margin: 5px 0;
+      padding: 8px;
+      background: #f4f4f4;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    label:hover {
+      background: #dfe6e9;
+    }
+    .hidden {
+      display: none;
+    }
+    .result-box {
+      background: #ecf0f1;
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 20px;
+      font-size: 18px;
+    }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(10px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+  </style>
+</head>
+<body>
+
+<header>Science Quiz Test Exam</header>
+
+<!-- Welcome -->
+<div class="container" id="welcomePage">
+  <h2>Welcome!</h2>
+  <p>This website will help you prepare for Physics, Chemistry, Math, and Biology exams.</p>
+  <button onclick="showRegister()">Start</button>
+</div>
+
+<!-- Register -->
+<div class="container hidden" id="registerPage">
+  <h2>Register</h2>
+  <input type="text" id="studentName" placeholder="Enter your name">
+  <input type="password" id="password" placeholder="Enter password">
+  <button onclick="login()">Login</button>
+  <p id="errorMsg" style="color:red;"></p>
+</div>
+
+<!-- Quiz -->
+<div class="container hidden" id="quizPage">
+  <h2 id="subjectTitle">Quiz</h2>
+  <form id="quizForm"></form>
+  <button onclick="submitQuiz()">Submit</button>
+</div>
+
+<!-- Result -->
+<div class="container hidden" id="resultPage">
+  <h2>Results</h2>
+  <div class="result-box">
+    <p><b>Name:</b> <span id="studentResultName"></span></p>
+    <p><b>Physics Score:</b> <span id="physicsScore"></span>/10</p>
+    <p><b>Chemistry Score:</b> <span id="chemistryScore"></span>/10</p>
+    <p><b>Math Score:</b> <span id="mathScore"></span>/10</p>
+    <p><b>Biology Score:</b> <span id="biologyScore"></span>/10</p>
+    <p><b>Total Score:</b> <span id="totalScore"></span>/40</p>
+    <hr>
+    <p id="feedback" style="font-size:20px; font-weight:bold; text-align:center; margin-top:10px;"></p>
+    <button onclick="restartQuiz()">🔄 Start Again</button>
+    <button onclick="endQuiz()">🚪 End Quiz & Exit</button>
+  </div>
+</div>
+
+<script>
+let studentName = "";
+let currentSubjectIndex = 0;
+let scores = { physics:0, chemistry:0, math:0, biology:0 };
+
+const subjects = ["physics","chemistry","math","biology"];
+const questions = {
+  physics: [
+    {q:"What is the SI unit of force?", a:"Newton", options:["Joule","Newton","Pascal","Watt"]},
+    {q:"Speed is distance divided by?", a:"Time", options:["Mass","Time","Energy","Force"]},
+    {q:"Which law explains action and reaction?", a:"Newton's third law", options:["Newton's first law","Newton's second law","Newton's third law","Law of inertia"]},
+    {q:"Energy is measured in?", a:"Joule", options:["Newton","Joule","Watt","Ampere"]},
+    {q:"What is acceleration due to gravity on Earth?", a:"9.8 m/s²", options:["10 m/s²","8.9 m/s²","9.8 m/s²","5 m/s²"]},
+    {q:"Which lens is used in a magnifying glass?", a:"Convex", options:["Concave","Convex","Plano-concave","Cylindrical"]},
+    {q:"Which device measures current?", a:"Ammeter", options:["Voltmeter","Ammeter","Galvanometer","Ohmmeter"]},
+    {q:"What is the formula for work?", a:"Force × Distance", options:["Mass × Distance","Force × Distance","Energy × Time","Pressure × Area"]},
+    {q:"Which wave needs a medium?", a:"Sound wave", options:["Light wave","Radio wave","Sound wave","X-rays"]},
+    {q:"What is Ohm’s law formula?", a:"V=IR", options:["P=VI","V=IR","F=ma","Q=mcΔT"]}
+  ],
+  chemistry: [
+    {q:"Water chemical formula?", a:"H2O", options:["HO","H2O","O2","OH"]},
+    {q:"Atomic number of Oxygen?", a:"8", options:["6","7","8","9"]},
+    {q:"pH of neutral solution?", a:"7", options:["0","1","7","14"]},
+    {q:"Who proposed the atomic theory?", a:"John Dalton", options:["Newton","Einstein","John Dalton","Rutherford"]},
+    {q:"Common salt formula?", a:"NaCl", options:["NaCl","KCl","CaCl2","MgCl2"]},
+    {q:"Which gas is used in photosynthesis?", a:"CO2", options:["O2","CO2","N2","H2"]},
+    {q:"Which element has symbol Fe?", a:"Iron", options:["Fluorine","Iron","Lead","Zinc"]},
+    {q:"Which acid is in lemon?", a:"Citric acid", options:["Acetic acid","Citric acid","Sulphuric acid","Nitric acid"]},
+    {q:"Which bond involves sharing electrons?", a:"Covalent", options:["Ionic","Covalent","Metallic","Hydrogen"]},
+    {q:"Which element is noble gas?", a:"Neon", options:["Oxygen","Nitrogen","Neon","Hydrogen"]}
+  ],
+  math: [
+    {q:"Solve: 5 + 7", a:"12", options:["10","12","14","15"]},
+    {q:"What is 12 × 12?", a:"144", options:["122","124","144","154"]},
+    {q:"Square root of 81?", a:"9", options:["7","8","9","10"]},
+    {q:"Solve: 15 ÷ 3", a:"5", options:["3","5","6","7"]},
+    {q:"What is 25% of 200?", a:"50", options:["25","50","100","200"]},
+    {q:"Simplify: 2x + 3x", a:"5x", options:["6x","5x","2x","3x"]},
+    {q:"Solve: 7²", a:"49", options:["47","48","49","50"]},
+    {q:"What is π (pi) approx.?", a:"3.14", options:["3.10","3.14","3.20","3.5"]},
+    {q:"Value of log10(100)?", a:"2", options:["1","2","3","10"]},
+    {q:"What is perimeter of square of side 5?", a:"20", options:["10","15","20","25"]}
+  ],
+  biology: [
+    {q:"Basic unit of life?", a:"Cell", options:["Tissue","Cell","Organ","Nucleus"]},
+    {q:"Green pigment in plants?", a:"Chlorophyll", options:["Chlorophyll","Haemoglobin","Xylem","Phloem"]},
+    {q:"Which organ pumps blood?", a:"Heart", options:["Liver","Lungs","Heart","Kidney"]},
+    {q:"Which gas do humans exhale?", a:"CO2", options:["O2","CO2","N2","H2"]},
+    {q:"Process of food making in plants?", a:"Photosynthesis", options:["Respiration","Photosynthesis","Transpiration","Digestion"]},
+    {q:"Which organ filters blood?", a:"Kidney", options:["Heart","Kidney","Liver","Stomach"]},
+    {q:"Largest organ of the body?", a:"Skin", options:["Liver","Skin","Brain","Heart"]},
+    {q:"Which blood cells fight disease?", a:"White blood cells", options:["Red blood cells","Platelets","White blood cells","Plasma"]},
+    {q:"Female reproductive cell?", a:"Ovum", options:["Sperm","Ovum","Zygote","Embryo"]},
+    {q:"Where does digestion begin?", a:"Mouth", options:["Mouth","Stomach","Small intestine","Liver"]}
+  ]
+};
+
+function showRegister(){
+  document.getElementById("welcomePage").classList.add("hidden");
+  document.getElementById("registerPage").classList.remove("hidden");
+}
+
+function login(){
+  const name = document.getElementById("studentName").value;
+  const password = document.getElementById("password").value;
+  if(password !== "SCIENCE"){
+    document.getElementById("errorMsg").innerText = "Wrong password!";
+    return;
+  }
+  studentName = name;
+  document.getElementById("registerPage").classList.add("hidden");
+  loadQuiz();
+}
+
+function loadQuiz(){
+  const subject = subjects[currentSubjectIndex];
+  document.getElementById("quizPage").classList.remove("hidden");
+  document.getElementById("subjectTitle").innerText = subject.toUpperCase() + " Quiz";
+  const quizForm = document.getElementById("quizForm");
+  quizForm.innerHTML = "";
+  questions[subject].forEach((item, idx)=>{
+    const div = document.createElement("div");
+    div.classList.add("question");
+    div.innerHTML = `<p>${idx+1}. ${item.q}</p>` +
+      item.options.map(opt => 
+        `<label><input type="radio" name="q${idx}" value="${opt}" data-answer="${item.a}"> ${opt}</label>`
+      ).join("");
+    quizForm.appendChild(div);
+  });
+}
+
+function submitQuiz(){
+  const subject = subjects[currentSubjectIndex];
+  let score = 0;
+  questions[subject].forEach((item, idx)=>{
+    const ans = document.querySelector(`input[name="q${idx}"]:checked`);
+    if(ans && ans.value === item.a){
+      score++;
+    }
+  });
+  scores[subject] = score;
+  currentSubjectIndex++;
+  if(currentSubjectIndex < subjects.length){
+    loadQuiz();
+  } else {
+    showResults();
+  }
+}
+
+function showResults(){
+  document.getElementById("quizPage").classList.add("hidden");
+  document.getElementById("resultPage").classList.remove("hidden");
+  document.getElementById("studentResultName").innerText = studentName;
+  document.getElementById("physicsScore").innerText = scores.physics;
+  document.getElementById("chemistryScore").innerText = scores.chemistry;
+  document.getElementById("mathScore").innerText = scores.math;
+  document.getElementById("biologyScore").innerText = scores.biology;
+
+  // Total score
+  const total = scores.physics + scores.chemistry + scores.math + scores.biology;
+  document.getElementById("totalScore").innerText = total;
+
+  let feedbackMsg = "";
+  if(total >= 30){
+    feedbackMsg = "🎉 Good job! Excellent performance!";
+  } else if(total >= 15){
+    feedbackMsg = "🙂 Keep it up, you can do it!";
+  } else {
+    feedbackMsg = "💪 Don’t give up, try again!";
+  }
+  document.getElementById("feedback").innerText = feedbackMsg;
+}
+
+function restartQuiz(){
+  currentSubjectIndex = 0;
+  scores = { physics:0, chemistry:0, math:0, biology:0 };
+  document.getElementById("resultPage").classList.add("hidden");
+  loadQuiz();
+}
+
+function endQuiz(){
+  currentSubjectIndex = 0;
+  scores = { physics:0, chemistry:0, math:0, biology:0 };
+  studentName = "";
+  document.getElementById("resultPage").classList.add("hidden");
+  document.getElementById("welcomePage").classList.remove("hidden");
+}
+</script>
+
+</body>
+</html>
